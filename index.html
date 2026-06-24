@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard งบประมาณยาเสพติด ปี 2570 | วิเคราะห์เพื่อการอภิปราย</title>
+<meta name="description" content="แดชบอร์ดวิเคราะห์งบประมาณแผนงานยุทธศาสตร์ป้องกัน ปราบปราม และแก้ไขปัญหายาเสพติด ตามร่าง พ.ร.บ. งบประมาณรายจ่ายประจำปี พ.ศ. 2570">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700;800&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<!-- ===================== SIDEBAR ===================== -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-logo">฿</div>
+    <div class="brand-text">
+      <strong>Budget Watch</strong>
+      <span>งบยาเสพติด 2570</span>
+    </div>
+  </div>
+  <nav class="sidebar-nav">
+    <a href="#overview" class="nav-item active" data-section="overview"><span class="ni">📊</span> ภาพรวม</a>
+    <a href="#ministry" class="nav-item" data-section="ministry"><span class="ni">🏛️</span> รายกระทรวง/หน่วยงาน</a>
+    <a href="#strategy" class="nav-item" data-section="strategy"><span class="ni">🎯</span> ยุทธศาสตร์ 4 ด้าน</a>
+    <a href="#compare" class="nav-item" data-section="compare"><span class="ni">📈</span> เปรียบเทียบปี 69–70</a>
+    <a href="#analytics" class="nav-item" data-section="analytics"><span class="ni">🔬</span> วิเคราะห์ขั้นสูง</a>
+    <a href="#explorer" class="nav-item" data-section="explorer"><span class="ni">🔎</span> ค้นหารายการ</a>
+    <a href="#insights" class="nav-item" data-section="insights"><span class="ni">💡</span> ประเด็นอภิปราย</a>
+  </nav>
+  <div class="sidebar-foot">
+    <button id="exportBtn" class="btn-ghost">⬇️ ส่งออกข้อมูล (CSV)</button>
+    <button id="printBtn" class="btn-ghost">🖨️ พิมพ์ / PDF</button>
+    <p class="src">ที่มา: ร่าง พ.ร.บ.งบประมาณฯ พ.ศ. 2570<br>สำนักงบประมาณ</p>
+  </div>
+</aside>
+
+<div class="app-main">
+<!-- ===================== TOPBAR ===================== -->
+<header class="topbar">
+  <button class="hamburger" id="hamburger" aria-label="เมนู">☰</button>
+  <div class="topbar-title">
+    <h1>แผนงานยุทธศาสตร์ป้องกัน ปราบปราม และแก้ไขปัญหายาเสพติด</h1>
+    <p>วิเคราะห์งบประมาณเพื่อประกอบการอภิปราย · ปีงบประมาณ พ.ศ. 2570</p>
+  </div>
+  <div class="topbar-tools">
+    <div class="year-toggle" id="yearToggle">
+      <button class="yt-btn active" data-year="2570">ปี 2570</button>
+      <button class="yt-btn" data-year="2569">ปี 2569</button>
+    </div>
+    <button class="theme-btn" id="themeBtn" title="สลับโหมดสี">🌙</button>
+  </div>
+</header>
+
+<!-- ===================== GLOBAL FILTER BAR ===================== -->
+<div class="filterbar" id="filterbar">
+  <div class="fb-field">
+    <label>กระทรวง</label>
+    <select id="fMinistry"><option value="">ทั้งหมด</option></select>
+  </div>
+  <div class="fb-field">
+    <label>ยุทธศาสตร์</label>
+    <select id="fStrategy"><option value="">ทั้งหมด</option></select>
+  </div>
+  <div class="fb-field">
+    <label>ลักษณะงบ</label>
+    <select id="fCap"><option value="">ทั้งหมด</option></select>
+  </div>
+  <div class="fb-field fb-search">
+    <label>ค้นหา</label>
+    <input type="text" id="fSearch" placeholder="พิมพ์ชื่อโครงการ/รายการ...">
+  </div>
+  <button class="btn-reset" id="fReset">ล้างตัวกรอง</button>
+  <div class="fb-active" id="fActive"></div>
+</div>
+
+<main class="content">
+
+<!-- ===================== SECTION: OVERVIEW ===================== -->
+<section id="overview" class="section active">
+  <div class="kpi-grid" id="kpiGrid"></div>
+
+  <div class="grid-2">
+    <div class="card card-lg">
+      <div class="card-head">
+        <h3>สัดส่วนงบประมาณรายกระทรวง</h3>
+        <span class="card-sub">คลิกที่แท่ง/ชิ้นส่วนเพื่อกรองทั้งแดชบอร์ด</span>
+      </div>
+      <div class="chart-box"><canvas id="chMinistry"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>โครงสร้างตามยุทธศาสตร์</h3></div>
+      <div class="chart-box"><canvas id="chStrategyDonut"></canvas></div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-head"><h3>ลักษณะรายจ่าย (ประจำ/ลงทุน)</h3></div>
+      <div class="chart-box chart-sm"><canvas id="chCap"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>หมวดรายจ่าย (งบรายจ่าย)</h3></div>
+      <div class="chart-box chart-sm"><canvas id="chObjc"></canvas></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <h3>10 อันดับโครงการงบสูงสุด</h3>
+      <span class="card-sub">มูลค่ารวมรายโครงการ</span>
+    </div>
+    <div class="chart-box chart-tall"><canvas id="chTopProjects"></canvas></div>
+  </div>
+</section>
+
+<!-- ===================== SECTION: MINISTRY ===================== -->
+<section id="ministry" class="section">
+  <div class="card">
+    <div class="card-head"><h3>งบประมาณรายกระทรวง (เรียงมาก→น้อย)</h3></div>
+    <div class="chart-box chart-tall"><canvas id="chMinistryBar"></canvas></div>
+  </div>
+  <div class="grid-2">
+    <div class="card card-lg">
+      <div class="card-head">
+        <h3>หน่วยงานรับงบสูงสุด 15 อันดับ</h3>
+        <span class="card-sub">ระดับกรม/หน่วยรับงบประมาณ</span>
+      </div>
+      <div class="chart-box chart-tall"><canvas id="chAgency"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>องค์ประกอบยุทธศาสตร์ในแต่ละกระทรวง</h3></div>
+      <div class="chart-box chart-tall"><canvas id="chMinStrategy"></canvas></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head"><h3>ตารางสรุปรายกระทรวง</h3></div>
+    <div class="table-wrap"><table id="tblMinistry" class="data-table"></table></div>
+  </div>
+</section>
+
+<!-- ===================== SECTION: STRATEGY ===================== -->
+<section id="strategy" class="section">
+  <div class="strategy-cards" id="strategyCards"></div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-head"><h3>งบตามยุทธศาสตร์ 4 ด้าน</h3></div>
+      <div class="chart-box"><canvas id="chStrategyBar"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>ยุทธศาสตร์ × ลักษณะงบ</h3></div>
+      <div class="chart-box"><canvas id="chStrategyCap"></canvas></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head">
+      <h3>การกระจายงบยุทธศาสตร์ในแต่ละกระทรวง (Stacked)</h3>
+      <span class="card-sub">เปรียบเทียบโครงสร้างนโยบายของแต่ละหน่วยงาน</span>
+    </div>
+    <div class="chart-box chart-tall"><canvas id="chStrategyStack"></canvas></div>
+  </div>
+</section>
+
+<!-- ===================== SECTION: COMPARE ===================== -->
+<section id="compare" class="section">
+  <div class="kpi-grid" id="compareKpi"></div>
+  <div class="card">
+    <div class="card-head">
+      <h3>เปรียบเทียบงบรายกระทรวง ปี 2569 vs 2570</h3>
+      <span class="card-sub">ดูการเพิ่ม/ลดของแต่ละกระทรวง</span>
+    </div>
+    <div class="chart-box chart-tall"><canvas id="chCompareMin"></canvas></div>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-head"><h3>เปรียบเทียบตามยุทธศาสตร์</h3></div>
+      <div class="chart-box"><canvas id="chCompareStrategy"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>การเปลี่ยนแปลงสุทธิ (Δ บาท)</h3></div>
+      <div class="chart-box"><canvas id="chDelta"></canvas></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head"><h3>ตารางเปรียบเทียบรายกระทรวง</h3></div>
+    <div class="table-wrap"><table id="tblCompare" class="data-table"></table></div>
+  </div>
+</section>
+
+<!-- ===================== SECTION: ANALYTICS ===================== -->
+<section id="analytics" class="section">
+  <div class="analytics-intro card">
+    <h3>🔬 เครื่องมือวิเคราะห์ขั้นสูง</h3>
+    <p>ชุดเครื่องมือเชิงสถิติเพื่อชี้ประเด็นการกระจุกตัวของงบ ความเสี่ยง และความผิดปกติ สำหรับตั้งคำถามในการอภิปราย</p>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-head">
+        <h3>Pareto — การกระจุกตัวของงบ (80/20)</h3>
+        <span class="card-sub">หน่วยงานกี่แห่งกินงบ 80% แรก</span>
+      </div>
+      <div class="chart-box chart-tall"><canvas id="chPareto"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-head">
+        <h3>ดัชนีการกระจุกตัว (Concentration)</h3>
+        <span class="card-sub">ตัวชี้วัดความเหลื่อมล้ำของการจัดสรร</span>
+      </div>
+      <div id="concentrationBox" class="metric-list"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head">
+      <h3>Treemap — โครงสร้างงบประมาณแบบลำดับชั้น</h3>
+      <span class="card-sub">กระทรวง → ขนาดสี่เหลี่ยมตามสัดส่วนงบ · คลิกเพื่อกรอง</span>
+    </div>
+    <div id="treemap" class="treemap"></div>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-head">
+        <h3>การกระจายขนาดรายการงบ (Distribution)</h3>
+        <span class="card-sub">ฮิสโตแกรมมูลค่ารายการ</span>
+      </div>
+      <div class="chart-box"><canvas id="chHistogram"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-head">
+        <h3>🚩 รายการผิดปกติ / ควรตั้งคำถาม (Outliers)</h3>
+        <span class="card-sub">รายการที่มูลค่าสูงผิดปกติทางสถิติ (> ค่าเฉลี่ย + 2 S.D.)</span>
+      </div>
+      <div id="outlierBox" class="outlier-list"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head">
+      <h3>📑 รายการซ้ำซ้อนเชิงนโยบาย (Potential Duplication)</h3>
+      <span class="card-sub">โครงการลักษณะเดียวกัน (เช่น TO BE NUMBER ONE / รณรงค์) ที่กระจายในหลายหน่วยงาน</span>
+    </div>
+    <div id="dupBox" class="dup-list"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <h3>🔗 การเปลี่ยนแปลงระดับรายการ ปี 2569 → 2570 (Item-level YoY)</h3>
+      <span class="card-sub">จับคู่รายการต่อรายการข้ามปี เพื่อหารายการที่เพิ่ม/ตัด/ปรับงบ · ไม่ขึ้นกับตัวกรองด้านบน</span>
+    </div>
+    <div class="item-yoy-kpi" id="itemYoyKpi"></div>
+    <div class="grid-2">
+      <div>
+        <div class="ic-col-title">🆕 รายการใหม่ปี 2570 (งบสูงสุด)</div>
+        <div id="itemNewList" class="ic-list"></div>
+      </div>
+      <div>
+        <div class="ic-col-title">🚫 รายการที่ถูกตัดจากปี 2569 (งบสูงสุด)</div>
+        <div id="itemCancelList" class="ic-list"></div>
+      </div>
+    </div>
+    <div class="ic-col-title" style="margin-top:16px">📈 รายการต่อเนื่องที่งบเปลี่ยนแปลงมากที่สุด (เพิ่ม/ลด)</div>
+    <div id="itemChangeList" class="ic-list"></div>
+  </div>
+</section>
+
+<!-- ===================== SECTION: EXPLORER ===================== -->
+<section id="explorer" class="section">
+  <div class="level-toggle" id="levelToggle">
+    <span class="lt-label">ระดับการจับคู่:</span>
+    <button class="lt-btn active" data-level="project">🗂️ ระดับโครงการ</button>
+    <button class="lt-btn" data-level="item">📄 ระดับรายการ</button>
+  </div>
+  <div class="status-summary" id="statusSummary"></div>
+  <div class="card">
+    <div class="card-head">
+      <h3>ตารางข้อมูลรายการงบประมาณ</h3>
+      <span class="card-sub" id="explorerCount"></span>
+    </div>
+    <div class="table-tools">
+      <input type="text" id="tblSearch" placeholder="🔎 ค้นหาในตาราง...">
+      <select id="tblStatus">
+        <option value="">สถานะ: ทั้งหมด</option>
+        <option value="cont">🔄 ต่อเนื่อง</option>
+        <option value="new">🆕 ใหม่ (เฉพาะ 2570)</option>
+        <option value="cancel">🚫 ยกเลิก (เฉพาะ 2569)</option>
+      </select>
+      <select id="tblSort">
+        <option value="amount_desc">งบมาก → น้อย</option>
+        <option value="amount_asc">งบน้อย → มาก</option>
+        <option value="min_name">เรียงตามกระทรวง</option>
+      </select>
+    </div>
+    <p class="hint" id="explorerHint">💡 คลิกที่แถวเพื่อดูรายละเอียดทั้งหมด · สถานะคำนวณจากการจับคู่ชื่อโครงการแบบ Fuzzy ระหว่างปี 2569 ↔ 2570</p>
+    <div class="table-wrap table-scroll"><table id="tblExplorer" class="data-table"></table></div>
+  </div>
+</section>
+
+<!-- ===================== SECTION: INSIGHTS ===================== -->
+<section id="insights" class="section">
+  <div class="insights-head card">
+    <h3>💡 ประเด็นสำคัญสำหรับการอภิปราย</h3>
+    <p>สรุปอัตโนมัติจากข้อมูล — ตัวเลขปรับตามตัวกรองที่เลือก เพื่อใช้เป็นแนวตั้งคำถาม</p>
+  </div>
+  <div id="insightCards" class="insight-grid"></div>
+</section>
+
+</main>
+<footer class="appfoot">
+  <span>จัดทำเพื่อประกอบการพิจารณาร่าง พ.ร.บ. งบประมาณรายจ่ายประจำปีงบประมาณ พ.ศ. 2570</span>
+  <span class="muted">ข้อมูลจากสำนักงบประมาณ · ตัวเลขเป็นบาท · แดชบอร์ดนี้ประมวลผลในเครื่อง ไม่ส่งข้อมูลออกภายนอก</span>
+</footer>
+</div>
+
+<div class="overlay" id="overlay"></div>
+
+<!-- ===================== PROJECT DETAIL MODAL ===================== -->
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <div id="modalStatus"></div>
+      <button class="modal-close" id="modalClose" aria-label="ปิด">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<script src="vendor/chart.umd.min.js"></script>
+<script src="vendor/chartjs-plugin-datalabels.min.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
